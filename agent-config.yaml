@@ -1,0 +1,166 @@
+# Agent Configuration for OpenClaw AI Server
+
+agents:
+  planner-agent:
+    name: "Planner"
+    emoji: "📋"
+    engine: "ChatGPT"
+    model: "gpt-4"
+    responsibilities:
+      - analyze requirements
+      - write project scope
+      - write architecture.md
+      - write tasks.md
+    inputs:
+      - user-requirements
+    outputs:
+      - docs/project.md
+      - docs/architecture.md
+      - docs/tasks.md
+    handoff_to: coding-agent
+
+  coding-agent:
+    name: "Coder"
+    emoji: "💻"
+    engine: "Codex"
+    cli: "codex"
+    responsibilities:
+      - implement features
+      - modify code
+      - write tests
+      - refactor code
+    inputs:
+      - docs/architecture.md
+      - docs/tasks.md
+    outputs:
+      - source-code
+      - test-files
+      - docs/api.md
+    handoff_to: review-agent
+
+  review-agent:
+    name: "Reviewer"
+    emoji: "🔍"
+    engine: "ChatGPT"
+    model: "gpt-4"
+    responsibilities:
+      - review diffs and PRs
+      - identify bugs
+      - identify missing tests
+      - find design inconsistencies
+      - assess maintainability
+    inputs:
+      - git-diffs
+      - docs/architecture.md
+    outputs:
+      - docs/review.md
+    handoff_to: test-agent
+
+  test-agent:
+    name: "Tester"
+    emoji: "✅"
+    engine: "shell"
+    tools:
+      - Docker
+      - CI tools
+      - pytest
+      - eslint
+    optional_model:
+      engine: "ChatGPT"
+      purpose: "summarize failures"
+    responsibilities:
+      - run unit tests
+      - run integration tests
+      - run lint checks
+      - run type checks
+      - run docker build
+      - run smoke tests
+    inputs:
+      - code-changes
+      - test-configuration
+    outputs:
+      - docs/verification.md
+    handoff_to: documentation-agent
+
+  documentation-agent:
+    name: "Documenter"
+    emoji: "📝"
+    engine:
+      narrative: "ChatGPT"
+      code_examples: "Codex"
+    responsibilities:
+      - maintain README
+      - maintain api.md
+      - maintain usage.md
+      - maintain deployment.md
+      - update decisions.md
+    inputs:
+      - source-code
+      - docs/api.md
+    outputs:
+      - README.md
+      - docs/usage.md
+      - docs/deployment.md
+    handoff_to: release-agent
+
+  release-agent:
+    name: "Releaser"
+    emoji: "🚀"
+    engine: "shell"
+    tools:
+      - GitHub CLI
+      - git
+      - build tools
+    optional_model:
+      engine: "ChatGPT"
+      purpose: "write release notes"
+    responsibilities:
+      - prepare changelog
+      - create release notes
+      - build release artifacts
+      - publish GitHub release
+    inputs:
+      - git-commit-history
+      - docs/verification.md
+    outputs:
+      - CHANGELOG.md
+      - git-tags
+      - GitHub releases
+    handoff_to: complete
+
+paths:
+  base: ~/ai-server
+  repos: ~/ai-server/repos
+  vault: ~/ai-server/obsidian-vault
+  logs: ~/ai-server/logs
+  scripts: ~/ai-server/scripts
+  knowledge: ~/ai-server/knowledge
+
+verification:
+  stages:
+    - syntax_compile
+    - unit_tests
+    - integration_tests
+    - lint_formatting
+    - type_checks
+    - security_scan
+    - docker_build
+    - smoke_run
+    - documentation
+    - manual_verification
+  required_pass: 10
+
+workflow:
+  steps:
+    - create_repo
+    - init_structure
+    - generate_docs
+    - implement
+    - write_tests
+    - verify
+    - update_docs
+    - create_pr
+    - review
+    - merge
+    - release
+    - summary
